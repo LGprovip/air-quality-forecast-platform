@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập - Air Quality Forecast</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <span class="badge">DỰ ÁN 3 • REALTIME PM2.5</span>
+    <h1>Đăng nhập hệ thống</h1>
+    <p class="muted">Truy cập Dashboard dự báo chất lượng không khí 12 trạm Bắc Kinh.</p>
+
+    <form id="loginForm" class="auth-form">
+      <label for="username">Tên đăng nhập</label>
+      <input id="username" name="username" type="text" required placeholder="giangvien hoặc admin" />
+
+      <label for="password">Mật khẩu</label>
+      <input id="password" name="password" type="password" required placeholder="••••••••" />
+
+      <div id="loginError" class="error-box" hidden></div>
+
+      <button type="submit" class="btn-primary">Đăng nhập</button>
+    </form>
+
+    <div class="hint-box">
+      Chưa có tài khoản? <a href="/register">Đăng ký ngay</a><br />
+      <strong>Tài khoản mẫu:</strong> <code>giangvien</code> / <code>Forecast@2026</code> hoặc <code>admin</code> / <code>Admin@12345</code>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const errBox = document.getElementById("loginError");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.hidden = true;
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      const resp = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errBox.textContent = data.detail || "Đăng nhập thất bại.";
+        errBox.hidden = false;
+        return;
+      }
+      window.location.href = "/";
+    });
+  </script>
+</body>
+</html>

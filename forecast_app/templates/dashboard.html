@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air Quality Forecast Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="badge">DỰ ÁN 3 • FASTAPI + SQL</span>
+      <h1>Air Quality Forecast Dashboard</h1>
+    </div>
+    <div class="user-actions">
+      <span class="user-chip">Xin chào, <strong>{{ user.sub }}</strong> ({{ user.role }})</span>
+      <button id="logoutBtn" type="button" class="btn-secondary">Đăng xuất</button>
+    </div>
+  </header>
+
+  <section class="status-bar">
+    <div class="status-item"><span>Trạng thái</span><strong id="connStatus">Đang kết nối</strong></div>
+    <div class="status-item"><span>Shared session</span><strong id="sessionId">--</strong></div>
+    <div class="status-item"><span>Sequence</span><strong id="seqNum">--</strong></div>
+    <div class="status-item"><span>Trạm sẵn sàng</span><strong id="readyStations">0/12</strong></div>
+    <div class="status-item"><span>Model</span><strong id="modelVersion">--</strong></div>
+  </section>
+
+  <main class="container">
+    <div id="warmupBanner" class="warmup-banner">
+      Đang thu thập đủ 24 giờ dữ liệu để tạo dự báo...
+    </div>
+
+    <div class="controls">
+      <label for="stationSelect">Trạm quan trắc</label>
+      <select id="stationSelect"></select>
+      <button id="refreshBtn" type="button" class="btn-secondary">Làm mới</button>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span>PM2.5 quan trắc</span>
+        <strong id="observedPm25">--</strong>
+        <small>µg/m³</small>
+      </div>
+      <div class="kpi-card">
+        <span>PM2.5 dự báo</span>
+        <strong id="predictedPm25">--</strong>
+        <small>µg/m³</small>
+      </div>
+      <div class="kpi-card">
+        <span>Forecast horizon</span>
+        <strong id="horizonHours">--</strong>
+        <small>giờ</small>
+      </div>
+      <div class="kpi-card">
+        <span>Test RMSE / MAE</span>
+        <strong id="modelMetric">--</strong>
+        <small id="modelR2">R²: --</small>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Quan trắc và dự báo gần đây (lưu trong SQL)</h2>
+      <canvas id="forecastChart" height="95"></canvas>
+    </section>
+
+    <section class="panel">
+      <h2>So sánh 12 trạm</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Trạm</th>
+              <th>Quan trắc</th>
+              <th>Dự báo</th>
+              <th>Thời điểm dự báo</th>
+            </tr>
+          </thead>
+          <tbody id="forecastTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

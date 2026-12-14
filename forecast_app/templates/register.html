@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng ký - Air Quality Forecast</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <span class="badge">DỰ ÁN 3 • REALTIME PM2.5</span>
+    <h1>Đăng ký tài khoản</h1>
+    <p class="muted">Tạo tài khoản mới để lưu vào CSDL SQL và sử dụng Dashboard.</p>
+
+    <form id="registerForm" class="auth-form">
+      <label for="fullName">Họ và tên</label>
+      <input id="fullName" name="full_name" type="text" required placeholder="Nguyễn Văn A" />
+
+      <label for="username">Tên đăng nhập</label>
+      <input id="username" name="username" type="text" required minlength="3" placeholder="sinhvien01" />
+
+      <label for="password">Mật khẩu</label>
+      <input id="password" name="password" type="password" required minlength="6" placeholder="Ít nhất 6 ký tự" />
+
+      <label for="confirmPassword">Nhập lại mật khẩu</label>
+      <input id="confirmPassword" name="confirm_password" type="password" required minlength="6" placeholder="Nhập lại mật khẩu" />
+
+      <div id="registerError" class="error-box" hidden></div>
+      <div id="registerSuccess" class="success-box" hidden></div>
+
+      <button type="submit" class="btn-primary">Tạo tài khoản</button>
+    </form>
+
+    <div class="hint-box">
+      Đã có tài khoản? <a href="/login">Quay lại Đăng nhập</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const errBox = document.getElementById("registerError");
+    const okBox = document.getElementById("registerSuccess");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.hidden = true;
+      okBox.hidden = true;
+
+      const full_name = document.getElementById("fullName").value.trim();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const confirm_password = document.getElementById("confirmPassword").value;
+
+      if (password !== confirm_password) {
+        errBox.textContent = "Mật khẩu nhập lại không khớp.";
+        errBox.hidden = false;
+        return;
+      }
+
+      const resp = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name, username, password }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errBox.textContent = data.detail || "Đăng ký thất bại.";
+        errBox.hidden = false;
+        return;
+      }
+
+      okBox.textContent = "Đăng ký thành công! Đang chuyển sang Dashboard...";
+      okBox.hidden = false;
+      setTimeout(() => {
+        window.location.href = "/";
+      }, 700);
+    });
+  </script>
+</body>
+</html>

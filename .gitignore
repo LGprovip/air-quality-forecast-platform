@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+data/training_features.parquet
+data/PRSA_Data_*.csv
+data/*.db
+data/*.db-journal

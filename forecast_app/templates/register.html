@@ -232,7 +232,7 @@
       const password = document.getElementById("password").value;
       const confirmPassword = document.getElementById("confirmPassword").value;
 
-      if (password !== confirm_Password) {
+      if (password !== confirmPassword) {
         showError("Mật khẩu nhập lại không khớp.");
         return;
       }
@@ -248,7 +248,10 @@
         });
         const data = await resp.json();
         if (!resp.ok) {
-          showError(data.detail || "Đăng ký tài khoản thất bại.");
+          const detailMsg = Array.isArray(data.detail)
+            ? data.detail.map((d) => d.msg).join(", ")
+            : data.detail;
+          showError(detailMsg || "Đăng ký tài khoản thất bại.");
           submitBtn.disabled = false;
           submitBtn.querySelector(".btn-text").textContent = "Tạo tài khoản";
           return;

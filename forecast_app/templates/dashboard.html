@@ -8,19 +8,36 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
   <script src="/static/dashboard.js" defer></script>
 </head>
-<body>
-  <header class="topbar">
-    <div>
-      <span class="badge">DỰ ÁN 3 • FASTAPI + SQL</span>
-      <h1>Air Quality Forecast Dashboard</h1>
+<body class="dash-body">
+  <canvas id="particleCanvas" class="particle-canvas"></canvas>
+  <div class="tech-grid"></div>
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+
+  <header class="dash-topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="live-status">
+          <span class="pulse-dot"></span>
+          <span>BEIJING MULTI-SITE TELEMETRY • FASTAPI + SQL</span>
+        </div>
+        <h1 class="dash-title">Air Quality Forecast Dashboard</h1>
+      </div>
     </div>
+
     <div class="user-actions">
       <span class="user-chip">Xin chào, <strong>{{ user.sub }}</strong> ({{ user.role }})</span>
-      <button id="logoutBtn" type="button" class="btn-secondary">Đăng xuất</button>
+      <button id="logoutBtn" type="button" class="btn-ghost">Đăng xuất</button>
     </div>
   </header>
 
-  <section class="status-bar">
+  <section class="dash-status-bar">
     <div class="status-item"><span>Trạng thái</span><strong id="connStatus">Đang kết nối</strong></div>
     <div class="status-item"><span>Shared session</span><strong id="sessionId">--</strong></div>
     <div class="status-item"><span>Sequence</span><strong id="seqNum">--</strong></div>
@@ -28,49 +45,88 @@
     <div class="status-item"><span>Model</span><strong id="modelVersion">--</strong></div>
   </section>
 
-  <main class="container">
-    <div id="warmupBanner" class="warmup-banner">
-      Đang thu thập đủ 24 giờ dữ liệu để tạo dự báo...
+  <main class="dash-container">
+    <div id="warmupBanner" class="dash-banner">
+      <span class="pulse-dot"></span>
+      <span>Đang thu thập đủ 24 giờ dữ liệu để tạo dự báo...</span>
     </div>
 
-    <div class="controls">
-      <label for="stationSelect">Trạm quan trắc</label>
-      <select id="stationSelect"></select>
-      <button id="refreshBtn" type="button" class="btn-secondary">Làm mới</button>
+    <div class="dash-controls">
+      <div class="control-group">
+        <label for="stationSelect">Trạm quan trắc</label>
+        <select id="stationSelect" class="dash-select"></select>
+      </div>
+
+      <div class="control-actions">
+        <button id="autoRefreshBtn" type="button" class="btn-ghost active" data-enabled="true">
+          Auto: 5s (Bật)
+        </button>
+        <button id="exportCsvBtn" type="button" class="btn-ghost">Xuất CSV</button>
+        <button id="refreshBtn" type="button" class="btn-tech">
+          <span>Làm mới</span>
+        </button>
+      </div>
     </div>
 
     <section class="kpi-grid">
-      <div class="kpi-card">
+      <div class="kpi-card dash-card">
         <span>PM2.5 quan trắc</span>
         <strong id="observedPm25">--</strong>
         <small>µg/m³</small>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card dash-card">
         <span>PM2.5 dự báo</span>
         <strong id="predictedPm25">--</strong>
         <small>µg/m³</small>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card dash-card">
         <span>Forecast horizon</span>
         <strong id="horizonHours">--</strong>
         <small>giờ</small>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card dash-card">
         <span>Test RMSE / MAE</span>
         <strong id="modelMetric">--</strong>
         <small id="modelR2">R²: --</small>
       </div>
     </section>
 
-    <section class="panel">
-      <h2>Quan trắc và dự báo gần đây (lưu trong SQL)</h2>
-      <canvas id="forecastChart" height="95"></canvas>
+    <section class="panel dash-card">
+      <div class="panel-head">
+        <div>
+          <h2>Quan trắc và dự báo gần đây (lưu trong SQL)</h2>
+          <p class="panel-sub">So sánh giá trị quan trắc và dự báo theo từng khung giờ</p>
+        </div>
+      </div>
+      <div class="chart-box">
+        <canvas id="forecastChart"></canvas>
+      </div>
     </section>
 
-    <section class="panel">
-      <h2>So sánh 12 trạm</h2>
+    <section class="panel dash-card">
+      <div class="panel-head">
+        <div>
+          <h2>So sánh 12 trạm</h2>
+          <p class="panel-sub">Bấm vào từng trạm để xem biểu đồ lịch sử tương ứng</p>
+        </div>
+        <div class="table-filters">
+          <input
+            id="stationSearch"
+            type="search"
+            class="dash-input"
+            placeholder="Tìm tên trạm..."
+            aria-label="Tìm tên trạm"
+          />
+          <select id="sortBySelect" class="dash-select" aria-label="Sắp xếp bảng trạm">
+            <option value="station-asc">Sắp xếp: Tên trạm (A–Z)</option>
+            <option value="pred-desc">Dự báo PM2.5: Cao → Thấp</option>
+            <option value="obs-desc">Quan trắc PM2.5: Cao → Thấp</option>
+          </select>
+        </div>
+      </div>
+
       <div class="table-wrap">
-        <table>
+        <table class="dash-table">
           <thead>
             <tr>
               <th>Trạm</th>

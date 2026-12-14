@@ -7,51 +7,204 @@
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body class="auth-body">
-  <div class="auth-card">
-    <span class="badge">DỰ ÁN 3 • REALTIME PM2.5</span>
-    <h1>Đăng nhập hệ thống</h1>
-    <p class="muted">Truy cập Dashboard dự báo chất lượng không khí 12 trạm Bắc Kinh.</p>
+  <canvas id="particleCanvas" class="particle-canvas"></canvas>
+  <div class="tech-grid"></div>
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
 
-    <form id="loginForm" class="auth-form">
-      <label for="username">Tên đăng nhập</label>
-      <input id="username" name="username" type="text" required placeholder="giangvien hoặc admin" />
+  <main class="auth-wrapper">
+    <section class="auth-card" id="authCard">
+      <div class="card-glow"></div>
 
-      <label for="password">Mật khẩu</label>
-      <input id="password" name="password" type="password" required placeholder="••••••••" />
+      <div class="brand-header">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            <circle cx="12" cy="12" r="3.5"/>
+          </svg>
+        </div>
+        <div class="live-status">
+          <span class="pulse-dot"></span>
+          <span>BEIJING ATMOSPHERIC TELEMETRY</span>
+        </div>
+      </div>
 
-      <div id="loginError" class="error-box" hidden></div>
+      <h1 class="auth-title">Đăng nhập hệ thống</h1>
+      <p class="auth-subtitle">Truy cập nền tảng giám sát &amp; dự báo chất lượng không khí 12 trạm Bắc Kinh.</p>
 
-      <button type="submit" class="btn-primary">Đăng nhập</button>
-    </form>
+      <div id="errorBox" class="auth-error" hidden></div>
 
-    <div class="hint-box">
-      Chưa có tài khoản? <a href="/register">Đăng ký ngay</a><br />
-      <strong>Tài khoản mẫu:</strong> <code>giangvien</code> / <code>Forecast@2026</code> hoặc <code>admin</code> / <code>Admin@12345</code>
-    </div>
-  </div>
+      <form id="loginForm" class="auth-form" autocomplete="off">
+        <div class="input-group">
+          <label for="username">Tên đăng nhập</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              placeholder="Nhập tên đăng nhập"
+              required
+              autofocus
+            />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Mật khẩu</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Nhập mật khẩu"
+              required
+            />
+            <button type="button" class="toggle-pwd" data-target="password" aria-label="Hiện hoặc ẩn mật khẩu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-tech">
+          <span class="btn-text">Đăng nhập</span>
+          <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <span>Chưa có tài khoản?</span>
+        <a href="/register" class="tech-link">Đăng ký ngay</a>
+      </div>
+    </section>
+  </main>
 
   <script>
+    // Hiệu ứng hạt bụi khí quyển chuyển động nền
+    (function initParticles() {
+      const canvas = document.getElementById("particleCanvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      const count = 42;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 2.2 + 0.6,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          alpha: Math.random() * 0.55 + 0.2,
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 120) * 0.16})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // Hiệu ứng ánh sáng theo con trỏ trên thẻ
+    const card = document.getElementById("authCard");
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+
+    // Nút hiện/ẩn mật khẩu
+    document.querySelectorAll(".toggle-pwd").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        input.type = input.type === "password" ? "text" : "password";
+        btn.classList.toggle("active");
+      });
+    });
+
+    // Xử lý submit đăng nhập
     const form = document.getElementById("loginForm");
-    const errBox = document.getElementById("loginError");
+    const errBox = document.getElementById("errorBox");
+    const submitBtn = document.getElementById("submitBtn");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       errBox.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.querySelector(".btn-text").textContent = "Đang xác thực...";
+
       const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value;
 
-      const resp = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        errBox.textContent = data.detail || "Đăng nhập thất bại.";
+      try {
+        const resp = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          errBox.textContent = data.detail || "Tên đăng nhập hoặc mật khẩu không đúng.";
+          errBox.hidden = false;
+          card.classList.remove("shake");
+          void card.offsetWidth;
+          card.classList.add("shake");
+          submitBtn.disabled = false;
+          submitBtn.querySelector(".btn-text").textContent = "Đăng nhập";
+          return;
+        }
+        submitBtn.querySelector(".btn-text").textContent = "Đang chuyển hướng...";
+        window.location.href = "/";
+      } catch (err) {
+        errBox.textContent = "Không thể kết nối tới máy chủ.";
         errBox.hidden = false;
-        return;
-      }
-      window.location.href = "/";
+        submitBtn.disabled = false;
+        submitBtn.querySelector(".btn-text").textContent = "Đăng nhập";
+      };
     });
   </script>
 </body>
